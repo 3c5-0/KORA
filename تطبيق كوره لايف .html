@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق كورة - جميع الواجهات المدمجة (الإعدادات خارجية)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        تنسيقات الهيكل والتنقل (Minimal CSS for context)
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff; --secondary-color: #0056b3; --background-color: #f0f3f7; --text-color-dark: #2c3e50; --header-height: 55px; --bottom-nav-height: 60px; --toggle-on-color: #28a745; --card-height: 110px; --icon-bg-size: 55px; --font-main: 'Almarai', sans-serif; --font-header: 'Cairo', sans-serif;
+            --color-general: #f39c12; --color-notifications: #e74c3c; --color-account: #3498db;
+        }
+
+        body { font-family: var(--font-main); color: var(--text-color-dark); background: var(--background-color); margin: 0; padding: 0; user-select: none; padding-top: var(--header-height); padding-bottom: var(--bottom-nav-height); }
+        a { text-decoration: none; color: inherit; }
+        header { background: var(--primary-color); color: #fff; position: fixed; top: 0; width: 100%; height: var(--header-height); box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.15); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; box-sizing: border-box; }
+        .header-title { font-family: var(--font-header); font-size: 1.4em; font-weight: 700; margin: 0; }
+        .header-icon { font-size: 22px; color: #fff; padding: 8px; cursor: pointer; transition: opacity 0.3s; }
+        .overlay { position: fixed; height: 100%; width: 100%; top: 0; left: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+        
+        /* تنسيق القائمة الجانبية (Sidenav) */
+        .sidenav { height: 100%; width: 0; position: fixed; z-index: 1001; top: 0; right: 0; background-color: var(--primary-color); overflow-x: hidden; transition: width 0.5s cubic-bezier(0.7, 0, 0.3, 1); padding-top: var(--header-height); box-shadow: -4px 0 15px rgba(0, 0, 0, 0.3); max-width: 80%; }
+        .sidenav a { padding: 15px 20px; font-size: 1.1em; color: #fff; display: block; transition: background-color 0.3s; text-align: right; border-bottom: 1px solid var(--secondary-color); }
+        .sidenav a i { margin-left: 10px; }
+        .sidenav a:hover { background-color: var(--secondary-color); }
+        .sidenav .closebtn { position: absolute; top: 0; right: 0; font-size: 25px; margin-right: 10px; padding: 10px; color: #fff; cursor: pointer; background: none; border: none; }
+        
+        /* تنسيق الواجهة الرئيسية (Home View) */
+        .content-section { padding: 15px 10px; display: none; transition: opacity 0.3s, transform 0.3s; }
+        .content-section.active { display: block; }
+        #home-view { display: grid; gap: 15px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); justify-items: center; }
+        .section-card { background: #ffffff; border-radius: 15px; width: 100%; height: var(--card-height); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); border: 1px solid rgba(0, 0, 0, 0.05); cursor: pointer; max-width: 170px; }
+        .section-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15); border-color: var(--primary-color); }
+        .card-icon-wrapper { width: var(--icon-bg-size); height: var(--icon-bg-size); border-radius: 50%; background-color: var(--primary-color); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; transition: transform 0.3s; }
+        .section-card i { font-size: 30px; color: #fff; margin: 0; }
+        .section-card p { font-weight: 700; color: var(--text-color-dark); margin: 0; text-align: center; font-size: 0.9em; padding: 0 5px; }
+        
+        /* Bottom Navigation Bar */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; height: var(--bottom-nav-height); background-color: #fff; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1); z-index: 1000; display: flex; justify-content: space-around; align-items: center; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; padding: 5px 0; color: #999; font-size: 0.75em; transition: color 0.3s; }
+        .nav-item i { font-size: 24px; margin-bottom: 2px; }
+        .nav-item.active { color: var(--primary-color); font-weight: 700; }
+
+        /* تظليل الواجهات الداخلية الوهمية */
+        .dummy-view { text-align:center; color:#007bff; margin-top:50px; }
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div id="overlay" class="overlay" onclick="closeNav()"></div>
+    <header>
+        <a href="go:search" class="header-icon" title="بحث">
+            <i class="fa-solid fa-search"></i>
+        </a>
+        <h3 id="main-header-title" class="header-title">الرئيسية</h3>
+        <span class="header-icon" onclick="openNav()">
+            <i class="fa-solid fa-bars"></i>
+        </span>
+    </header>
+
+    <div id="mySidenav" class="sidenav">
+        <button class="closebtn" onclick="closeNav()"><i class="fa-solid fa-xmark"></i></button>
+        
+        <a href="go:setting" target="_blank" onclick="closeNav()"><i class="fa-solid fa-cog"></i> **الإعدادات**</a>
+        
+        <a href="go:about_app" target="_blank" onclick="closeNav()"><i class="fa-solid fa-info-circle"></i> **حول التطبيق**</a>
+        <a href="go:privacy" target="_blank" onclick="closeNav()"><i class="fa-solid fa-user-secret"></i> **سياسة الخصوصية**</a>
+    </div>
+
+    <div id="app-content-container">
+
+        <div id="home-view" class="content-section active" data-title="الرئيسية">
+            <a href="go:matches" target="_blank" class="section-card"><div class="card-icon-wrapper" style="background-color: #007bff;"><i class="fa-solid fa-futbol"></i></div><p>مباريات اليوم والنتائج</p></a>
+            <a href="go:news" target="_blank" class="section-card"><div class="card-icon-wrapper" style="background-color: #e74c3c;"><i class="fa-solid fa-newspaper"></i></div><p>آخر الأخبار العاجلة</p></a>
+            <a href="go:transfers" target="_blank" class="section-card"><div class="card-icon-wrapper" style="background-color: #f39c12;"><i class="fa-solid fa-exchange-alt"></i></div><p>سوق الانتقالات</p></a>
+            <a href="go:leagues" target="_blank" class="section-card"><div class="card-icon-wrapper" style="background-color: #28a745;"><i class="fa-solid fa-list-ol"></i></div><p>جداول الدوريات</p></a>
+            <a href="go:stats" target="_blank" class="section-card"><div class="card-icon-wrapper" style="background-color: #9b59b6;"><i class="fa-solid fa-chart-bar"></i></div><p>إحصائيات اللاعبين</p></a>
+            <a href="go:videos" target="_blank" class="section-card"><div class="card-icon-wrapper" style="background-color: #34495e;"><i class="fa-solid fa-video"></i></div><p>ملخص وأهداف</p></a>
+        </div>
+
+        <div id="matches-view" class="content-section" data-title="النتائج والمباريات"> <h2 class="dummy-view">واجهة النتائج هنا</h2> </div>
+        <div id="news-view" class="content-section" data-title="آخر الأخبار"> <h2 class="dummy-view">واجهة الأخبار هنا</h2> </div>
+        <div id="transfers-view" class="content-section" data-title="سوق الانتقالات"> <h2 class="dummy-view">واجهة الانتقالات هنا</h2> </div>
+        <div id="leagues-view" class="content-section" data-title="جداول الدوريات"> <h2 class="dummy-view">واجهة الدوريات هنا</h2> </div>
+        <div id="stats-view" class="content-section" data-title="إحصائيات اللاعبين"> <h2 class="dummy-view">واجهة الإحصائيات هنا</h2> </div>
+        <div id="videos-view" class="content-section" data-title="ملخص وأهداف"> <h2 class="dummy-view">واجهة الفيديو هنا</h2> </div>
+        
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="go:matches" target="_blank" class="nav-item" data-view="matches-view" data-title="النتائج">
+            <i class="fa-solid fa-calendar-alt"></i>
+            <span>النتائج</span>
+        </a>
+        <a href="go:news" target="_blank" class="nav-item" data-view="news-view" data-title="أخبار">
+            <i class="fa-solid fa-bolt"></i>
+            <span>أخبار</span>
+        </a>
+        <a href="go:home" target="_blank" class="nav-item active" data-view="home-view" data-title="الرئيسية">
+            <i class="fa-solid fa-home"></i>
+            <span>الرئيسية</span>
+        </a>
+        <a href="go:transfers" target="_blank" class="nav-item" data-view="transfers-view" data-title="انتقالات">
+            <i class="fa-solid fa-exchange-alt"></i>
+            <span>انتقالات</span>
+        </a>
+        <a href="go:leagues" target="_blank" class="nav-item" data-view="leagues-view" data-title="دوريات">
+            <i class="fa-solid fa-list-ol"></i>
+            <span>دوريات</span>
+        </a>
+    </nav>
+
+    <script>
+        const sidenav = document.getElementById("mySidenav");
+        const overlay = document.getElementById("overlay");
+        const headerTitle = document.getElementById("main-header-title");
+        const views = document.querySelectorAll(".content-section");
+        const bottomNavItems = document.querySelectorAll(".bottom-nav .nav-item");
+
+        // ************** Sidenav Functions **************
+        function openNav() {
+            sidenav.style.width = "280px";
+            overlay.classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+        function closeNav() {
+            sidenav.style.width = "0";
+            overlay.classList.remove("active");
+            document.body.style.overflow = "auto";
+        }
+
+        // ************** View Switching Logic (Only for internal views if added) **************
+        function showView(viewId) {
+            views.forEach(view => {
+                view.classList.remove("active");
+                view.style.opacity = '0';
+                view.style.transform = 'translateY(10px)';
+            });
+            
+            bottomNavItems.forEach(item => {
+                 item.classList.remove("active");
+            });
+
+            const targetView = document.getElementById(viewId);
+            if (targetView) {
+                const navItem = document.querySelector(`.bottom-nav .nav-item[data-view="${viewId}"]`);
+                if (navItem) {
+                    navItem.classList.add("active");
+                    headerTitle.textContent = navItem.getAttribute('data-title');
+                } else {
+                    headerTitle.textContent = targetView.getAttribute('data-title') || 'التطبيق';
+                }
+
+                setTimeout(() => {
+                    targetView.classList.add("active");
+                    targetView.style.opacity = '1';
+                    targetView.style.transform = 'translateY(0)';
+                }, 100); 
+            }
+        }
+        
+        // ************** Initial load Logic **************
+        window.showView = showView;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const initialNavItem = document.querySelector(".bottom-nav .nav-item.active");
+            const initialViewId = initialNavItem ? initialNavItem.getAttribute('data-view') : 'home-view';
+            
+            const targetView = document.getElementById(initialViewId);
+            if (targetView) {
+                 targetView.classList.add("active");
+                 targetView.style.opacity = '1';
+                 headerTitle.textContent = initialNavItem.getAttribute('data-title');
+            }
+        });
+    </script>
+
+</body>
+</html>

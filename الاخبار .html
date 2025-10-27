@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة تفاصيل الخبر - (رابط خارجي للرجوع)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --font-main: 'Almarai', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /*
+        ========================================
+        تنسيق واجهة الخبر (Article View)
+        ========================================
+        */
+
+        /* شريط التنقل العلوي (الرجوع) */
+        .article-header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9); /* خلفية شفافة خفيفة */
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-button {
+            color: var(--primary-color);
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 5px;
+            /* إضافة تأثير حركة عند التمرير */
+            transition: transform 0.2s;
+        }
+        
+        .back-button:hover {
+            transform: scale(1.1);
+        }
+
+        /* صورة التغطية (Hero Image) */
+        .hero-image {
+            width: 100%;
+            height: 250px; /* ارتفاع ثابت */
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        /* تأثير التظليل على الصورة */
+        .hero-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.3), transparent 70%);
+        }
+
+        /* حاوية محتوى المقالة */
+        .article-container {
+            padding: 0 15px 30px 15px;
+            margin-top: -80px; /* سحب المحتوى للأعلى ليغطي جزءاً من الصورة */
+            position: relative;
+            background: var(--background-color);
+            border-top-left-radius: 25px; /* حواف دائرية علوية */
+            border-top-right-radius: 25px;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-title {
+            font-family: var(--font-header);
+            font-weight: 700;
+            font-size: 1.8em;
+            color: var(--text-color-dark);
+            margin: 0 0 10px 0;
+            padding-top: 20px;
+            line-height: 1.3;
+        }
+        
+        .article-meta {
+            color: #999;
+            font-size: 0.85em;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* تنسيق فقرات النص */
+        .article-content p {
+            line-height: 1.7;
+            margin-bottom: 1.5em;
+            color: #444;
+            font-size: 1em;
+            text-align: justify;
+        }
+        
+        /* تنسيق الصور داخل المقالة */
+        .article-content .content-image {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* تنسيق الاقتباسات */
+        .article-content .highlight {
+            background: rgba(0, 123, 255, 0.05);
+            border-right: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div class="article-header">
+        <a href="go:news" class="back-button" title="العودة للأخبار">
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="hero-image" style="background-image: url('https://via.placeholder.com/600x250/3498db/FFFFFF?text=Main+News+Image');">
+    </div>
+
+    <div class="article-container">
+        
+        <h1 class="article-title">
+            تأكيد غياب نجم الفريق الأول عن المباراة القادمة بسبب الإصابة المفاجئة
+        </h1>
+        
+        <div class="article-meta">
+            <span><i class="fa-solid fa-user-edit"></i> المصدر: موقع كورة الرسمي</span>
+            <span><i class="fa-solid fa-clock"></i> تم النشر: 25 أكتوبر 2025</span>
+        </div>
+
+        <div class="article-content">
+            <p>
+                أعلن الجهاز الفني لفريقنا اليوم عن تعرض المهاجم "أحمد الفلاني" لإصابة عضلية مفاجئة خلال الحصة التدريبية الأخيرة التي سبقت مواجهة الديربي المرتقبة يوم السبت القادم. وتأتي هذه الإصابة كضربة موجعة للفريق نظراً لأهمية اللاعب وتأثيره الكبير على الشق الهجومي.
+            </p>
+            
+            <img src="https://via.placeholder.com/600x300/e74c3c/FFFFFF?text=Injury+Scan" alt="صورة إضافية للاعب المصاب" class="content-image" />
+
+            <p>
+                وذكر بيان النادي أن الفحوصات الأولية التي أجريت للاعب تشير إلى تمزق من الدرجة الأولى، وهو ما يستلزم راحة وعلاجًا طبيعيًا لمدة لا تقل عن ثلاثة أسابيع. هذا يعني غيابه الأكيد عن المباريات الثلاثة القادمة في الدوري، بالإضافة إلى مباراتهم الحاسمة في كأس القارات.
+            </p>
+
+            <div class="highlight">
+                <i class="fa-solid fa-quote-right"></i>
+                "نحن نثق في البدلاء، وسيتكاتف الجميع لعبور هذه المرحلة الصعبة. صحة اللاعب هي الأهم."
+                <br> - تصريح المدرب لوسائل الإعلام.
+            </div>
+
+            <p>
+                الجدير بالذكر أن المدرب سيتجه على الأغلب إلى الدفع باللاعب الشاب "خالد البدر" لتعويض الفراغ الذي سيتركه الفلاني، في خطوة تثبت ثقة الجهاز الفني في المواهب الصاعدة بالنادي. وتم إلغاء المؤتمر الصحفي المقرر عقده غداً للتركيز على تجهيز الفريق فنياً ونفسياً لهذه الفترة الحرجة.
+            </p>
+            
+            <img src="https://via.placeholder.com/600x300/2ecc71/FFFFFF?text=Team+Training" alt="صورة لتدريبات الفريق" class="content-image" />
+            
+            <p>
+                الجماهير بدورها أطلقت حملة دعم واسعة عبر وسائل التواصل الاجتماعي للاعب المصاب، متمنية له الشفاء العاجل والعودة السريعة إلى الملاعب، ومؤكدة دعمها الكامل للفريق في الغياب القسري لنجمهم.
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

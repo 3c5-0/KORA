@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة إحصائيات اللاعبين - (وحدة مستقلة)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #0056b3; 
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --highlight-color: #ffc107; /* لون تمييز اللاعب الأول */
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 20px 0;
+            user-select: none;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /*
+        ========================================
+        شريط اختيار الإحصائيات (Tabs Scroller)
+        ========================================
+        */
+        .tabs-scroller-container {
+            padding: 0 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .tabs-scroller-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-item {
+            display: inline-block;
+            text-align: center;
+            padding: 8px 18px;
+            margin-left: 8px;
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .tab-item.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /*
+        ========================================
+        جدول الإحصائيات (Stats Table)
+        ========================================
+        */
+        #stats-content {
+            padding: 0 15px;
+        }
+
+        .stats-table-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        /* رأس الجدول */
+        .stats-table-container thead {
+            background: var(--secondary-color);
+            color: #fff;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-align: center;
+        }
+        .stats-table-container th {
+            padding: 10px 5px;
+            vertical-align: middle;
+            cursor: pointer; /* للإشارة إلى أن يمكن فرز البيانات */
+        }
+        .stats-table-container th i {
+            margin-right: 5px;
+            opacity: 0.8;
+        }
+
+        /* جسم الجدول */
+        .stats-table-container tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        .stats-table-container tbody tr:hover {
+            background-color: #f8f8f8;
+        }
+        
+        .stats-table-container td {
+            padding: 10px 5px;
+            font-size: 0.9em;
+            vertical-align: middle;
+        }
+        
+        /* العمود الأول للترتيب */
+        .col-rank {
+             width: 30px;
+             font-weight: 700;
+             text-align: center;
+             color: #999;
+        }
+
+        /* عمود اسم اللاعب */
+        .col-player { 
+            text-align: right;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .player-img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            margin-left: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* عمود الإحصائية الرئيسية (الأهداف) */
+        .col-stat-value {
+             width: 50px;
+             font-weight: 900;
+             font-size: 1.1em;
+             color: var(--primary-color);
+             text-align: center;
+        }
+
+        /* تمييز اللاعب الأول/الأبرز */
+        .row-leader {
+            background-color: var(--highlight-color);
+            color: var(--text-color-dark);
+        }
+        .row-leader .col-rank {
+            color: var(--text-color-dark);
+            font-size: 1.1em;
+        }
+        .row-leader .col-stat-value {
+             color: var(--text-color-dark);
+             font-size: 1.2em;
+        }
+        
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div id="stats-tabs" class="tabs-scroller-container">
+        <div class="tab-item active" onclick="selectStatTab(this, 'goals')"><i class="fa-solid fa-futbol"></i> الأهداف</div>
+        <div class="tab-item" onclick="selectStatTab(this, 'assists')"><i class="fa-solid fa-handshake"></i> التمريرات الحاسمة</div>
+        <div class="tab-item" onclick="selectStatTab(this, 'cards')"><i class="fa-solid fa-credit-card"></i> البطاقات</div>
+        <div class="tab-item" onclick="selectStatTab(this, 'clean_sheets')"><i class="fa-solid fa-shield-alt"></i> نظافة الشباك</div>
+        <div class="tab-item" onclick="selectStatTab(this, 'shots')"><i class="fa-solid fa-crosshairs"></i> التسديدات</div>
+    </div>
+
+    <div id="stats-content">
+        
+        <h4 style="margin-top: 0; color: var(--text-color-dark); font-size: 1.1em; font-family: var(--font-header);">
+            هداف الدوري السعودي - موسم 2025/2026
+        </h4>
+
+        <table class="stats-table-container">
+            <thead>
+                <tr>
+                    <th class="col-rank">م</th> <th class="col-player" style="text-align: right;">اللاعب</th>
+                    <th class="col-stats">نادي</th>
+                    <th class="col-stats">لعب</th>
+                    <th class="col-stat-value"><i class="fa-solid fa-futbol"></i> هدف</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="row-leader">
+                    <td class="col-rank">1</td>
+                    <td class="col-player">
+                        <img class="player-img" src="https://via.placeholder.com/35x35/007bff/FFFFFF?text=A" alt="صورة اللاعب">
+                        أحمد الفلاني
+                    </td>
+                    <td class="col-stats">الهلال</td>
+                    <td class="col-stats">10</td>
+                    <td class="col-stat-value">15</td>
+                </tr>
+                
+                <tr>
+                    <td class="col-rank">2</td>
+                    <td class="col-player">
+                        <img class="player-img" src="https://via.placeholder.com/35x35/dc3545/FFFFFF?text=B" alt="صورة اللاعب">
+                        محمد البدر
+                    </td>
+                    <td class="col-stats">النصر</td>
+                    <td class="col-stats">11</td>
+                    <td class="col-stat-value">12</td>
+                </tr>
+
+                <tr>
+                    <td class="col-rank">3</td>
+                    <td class="col-player">
+                        <img class="player-img" src="https://via.placeholder.com/35x35/28a745/FFFFFF?text=C" alt="صورة اللاعب">
+                        علي الزهراني
+                    </td>
+                    <td class="col-stats">الاتحاد</td>
+                    <td class="col-stats">9</td>
+                    <td class="col-stat-value">9</td>
+                </tr>
+
+                <tr>
+                    <td class="col-rank">4</td>
+                    <td class="col-player">
+                        <img class="player-img" src="https://via.placeholder.com/35x35/ffc107/FFFFFF?text=D" alt="صورة اللاعب">
+                        خالد العمري
+                    </td>
+                    <td class="col-stats">الشباب</td>
+                    <td class="col-stats">10</td>
+                    <td class="col-stat-value">8</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div style="text-align: center; margin-top: 20px;">
+             <div class="tab-item" style="border-radius: 8px;" onclick="alert('تغيير الدوري')"><i class="fa-solid fa-flag"></i> تغيير الدوري/الموسم</div>
+        </div>
+    </div>
+
+    <script>
+        // دالة يتم استدعاؤها عند النقر على تبويب الإحصائية
+        function selectStatTab(element, statId) {
+            // إزالة التفعيل من جميع الأقسام
+            document.querySelectorAll('#stats-tabs .tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // تفعيل القسم الذي تم النقر عليه
+            element.classList.add('active');
+            
+            // هنا يتم وضع منطق AJAX لجلب جدول الإحصائيات الجديدة
+            console.log('Selected Stat:', statId);
+            
+            // تحديث عنوان الجدول (مثال توضيحي)
+            const title = element.textContent.trim();
+            document.querySelector('#stats-content h4').textContent = `${title} الدوري السعودي - موسم 2025/2026`;
+
+            // ملاحظة: في تطبيق حقيقي، يجب تحديث محتوى الجدول بالبيانات الجديدة هنا.
+        }
+    </script>
+
+</body>
+</html>

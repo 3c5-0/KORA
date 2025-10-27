@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة آخر الأخبار - تصميم عصري</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff; /* أزرق رياضي */
+            --secondary-color: #0056b3; 
+            --breaking-color: #dc3545; /* أحمر للأخبار العاجلة */
+            --transfer-color: #ffc107; /* أصفر للانتقالات */
+            --league-color: #28a745; /* أخضر للأخبار الدوريات */
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 20px 0;
+            user-select: none;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /*
+        ========================================
+        شريط اختيار الأقسام (Horizontal Tabs)
+        ========================================
+        */
+        .tabs-scroller-container {
+            padding: 0 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .tabs-scroller-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-item {
+            display: inline-block;
+            text-align: center;
+            padding: 8px 18px;
+            margin-left: 8px;
+            background: #fff;
+            border-radius: 20px; /* شكل بيضاوي أنيق */
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .tab-item:first-child { margin-right: 15px; }
+
+        .tab-item.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        .tab-item:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+
+        /*
+        ========================================
+        تنسيق بطاقات الأخبار - (News Cards)
+        ========================================
+        */
+        #news-content {
+            padding: 0 15px;
+        }
+
+        .news-card-link {
+            display: block;
+            margin-bottom: 15px;
+        }
+        
+        .news-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex; /* استخدام Flexbox لتوزيع الصورة والنص */
+            overflow: hidden;
+            border-left: 5px solid transparent;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* تنسيق الألوان حسب حالة الخبر */
+        .breaking-news { border-left-color: var(--breaking-color); }
+        .transfer-news { border-left-color: var(--transfer-color); }
+        .league-news { border-left-color: var(--league-color); }
+
+        .news-image {
+            width: 120px; /* حجم ثابت للصورة */
+            height: 100%;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .news-body {
+            flex-grow: 1;
+            padding: 10px 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .news-title {
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--text-color-dark);
+            /* قص العنوان لسطرين */
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .news-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75em;
+            color: #999;
+            padding-top: 5px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .news-category {
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* تمييز فئة الأخبار */
+        .cat-transfer { background: #fffbe6; color: var(--transfer-color); }
+        .cat-breaking { background: #f8d7da; color: var(--breaking-color); }
+        .cat-league { background: #e6f7eb; color: var(--league-color); }
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div id="news-tabs" class="tabs-scroller-container">
+        <div class="tab-item active" onclick="selectTab(this, 'all')">الكل</div>
+        <div class="tab-item" onclick="selectTab(this, 'breaking')">عاجل</div>
+        <div class="tab-item" onclick="selectTab(this, 'transfers')">انتقالات</div>
+        <div class="tab-item" onclick="selectTab(this, 'saudi')">السعودية</div>
+        <div class="tab-item" onclick="selectTab(this, 'epl')">الدوري الإنجليزي</div>
+        <div class="tab-item" onclick="selectTab(this, 'analysis')">تحليل</div>
+    </div>
+
+    <div id="news-content">
+        
+        <a href="go:news1" target="_blank" class="news-card-link">
+            <div class="news-card breaking-news">
+                <div class="news-image" style="background-image: url('https://via.placeholder.com/120x120/dc3545/FFFFFF?text=Breaking');"></div>
+                <div class="news-body">
+                    <span class="news-title">إصابة نجم الفريق الأول وتبدو خطيرة، تفاصيل الفحص الطبي الأولي...</span>
+                    <div class="news-footer">
+                        <span class="news-category cat-breaking"><i class="fa-solid fa-bolt"></i> عاجل</span>
+                        <span>منذ ٥ دقائق</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+        
+        <a href="go:news2" target="_blank" class="news-card-link">
+            <div class="news-card transfer-news">
+                <div class="news-image" style="background-image: url('https://via.placeholder.com/120x120/ffc107/333333?text=Transfer');"></div>
+                <div class="news-body">
+                    <span class="news-title">باريس سان جيرمان يخطط لضم المدافع الإيطالي بمبلغ قياسي في الصيف المقبل</span>
+                    <div class="news-footer">
+                        <span class="news-category cat-transfer"><i class="fa-solid fa-exchange-alt"></i> انتقالات</span>
+                        <span>منذ ساعة</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <a href="go:news3" target="_blank" class="news-card-link">
+            <div class="news-card league-news">
+                <div class="news-image" style="background-image: url('https://via.placeholder.com/120x120/28a745/FFFFFF?text=League');"></div>
+                <div class="news-body">
+                    <span class="news-title">تصريح مثير من مدرب الهلال بعد الفوز الصعب على الغريم التقليدي</span>
+                    <div class="news-footer">
+                        <span class="news-category cat-league"><i class="fa-solid fa-futbol"></i> سعودية</span>
+                        <span>منذ ٤ ساعات</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+        
+        <a href="go:news4" target="_blank" class="news-card-link">
+            <div class="news-card" style="border-left-color: #3498db;">
+                <div class="news-image" style="background-image: url('https://via.placeholder.com/120x120/3498db/FFFFFF?text=General');"></div>
+                <div class="news-body">
+                    <span class="news-title">تحديد موعد سحب قرعة الدور ربع النهائي لدوري أبطال آسيا</span>
+                    <div class="news-footer">
+                        <span class="news-category" style="background: #e9f0f7; color: #3498db;"><i class="fa-solid fa-info-circle"></i> عامة</span>
+                        <span>أمس</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <script>
+        // دالة يتم استدعاؤها عند النقر على قسم (Tab)
+        function selectTab(element, category) {
+            // إزالة التفعيل من جميع الأقسام
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // تفعيل القسم الذي تم النقر عليه
+            element.classList.add('active');
+            
+            // هنا يجب أن يتم إضافة منطق لجلب الأخبار الجديدة
+            console.log('Selected Category:', category);
+            
+            // يمكنك إضافة تأثير تحميل بسيط هنا
+            // const content = document.getElementById('news-content');
+            // content.style.opacity = '0.5';
+            // setTimeout(() => { content.style.opacity = '1'; /* تحديث المحتوى هنا */ }, 300);
+        }
+    </script>
+
+</body>
+</html>

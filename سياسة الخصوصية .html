@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة سياسة الخصوصية</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #0056b3; 
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 20px 0;
+            user-select: none;
+            text-align: center;
+        }
+        
+        /*
+        ========================================
+        بطاقة المحتوى الرئيسية (Policy Card)
+        ========================================
+        */
+        .policy-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 700px; /* جعلها أوسع قليلاً للنصوص القانونية */
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-align: right; 
+        }
+
+        .policy-header {
+            font-family: var(--font-header);
+            font-weight: 700;
+            font-size: 1.8em;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .update-date {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        /*
+        ========================================
+        أقسام السياسة والنصوص
+        ========================================
+        */
+        .policy-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-family: var(--font-header);
+            font-weight: 700;
+            font-size: 1.2em;
+            color: var(--secondary-color);
+            margin: 15px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--primary-color);
+        }
+        
+        .section-content p {
+            font-size: 0.95em;
+            line-height: 1.8;
+            color: #444;
+            text-align: justify;
+            margin-bottom: 1.2em;
+        }
+
+        .section-content ul {
+            list-style: none;
+            padding-right: 0;
+        }
+        
+        .section-content ul li {
+            position: relative;
+            padding-right: 20px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .section-content ul li:before {
+            content: "\f00c"; /* أيقونة صح (Checkmark) */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 0;
+            color: var(--primary-color);
+            font-size: 0.8em;
+            top: 4px;
+        }
+
+        .highlight-term {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div class="policy-card">
+        
+        <div class="policy-header">
+            <i class="fa-solid fa-user-secret"></i> سياسة الخصوصية
+        </div>
+        <div class="update-date">
+            تاريخ آخر تحديث: 1 أكتوبر 2025
+        </div>
+
+        <div class="policy-section">
+            <div class="section-title">1. مقدمة عامة</div>
+            <div class="section-content">
+                <p>
+                    نحن في تطبيق <span class="highlight-term">كورة (Koora App)</span> نولي خصوصيتك أهمية قصوى. تهدف هذه السياسة إلى إطلاعك على كيفية جمعنا واستخدامنا وحمايتنا للمعلومات التي تقدمها لنا عند استخدامك لتطبيقنا وخدماتنا.
+                </p>
+                <p>
+                    باستخدامك للتطبيق، فإنك توافق على شروط هذه السياسة.
+                </p>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <div class="section-title">2. المعلومات التي نجمعها</div>
+            <div class="section-content">
+                <p>قد نقوم بجمع أنواع مختلفة من المعلومات لتقديم خدماتنا وتحسينها:</p>
+                <ul>
+                    <li><span class="highlight-term">بيانات الاستخدام:</span> معلومات حول كيفية وصولك واستخدامك للتطبيق (مثل الصفحات التي تزورها، الوقت المستغرق، ونوع الجهاز).</li>
+                    <li><span class="highlight-term">بيانات الموقع التقريبية:</span> معلومات جغرافية عامة (مثل الدولة أو المدينة) لتوفير المحتوى المناسب لدولتك.</li>
+                    <li><span class="highlight-term">معلومات تفضيلاتك:</span> الدوريات والفرق التي تختارها لتكون ضمن قائمة مفضلاتك.</li>
+                    <li><span class="highlight-term">بيانات الجهاز:</span> نوع نظام التشغيل، معرّف الجهاز الفريد، وعنوان IP.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <div class="section-title">3. كيف نستخدم المعلومات؟</div>
+            <div class="section-content">
+                <p>تُستخدم البيانات التي نجمعها للأغراض التالية:</p>
+                <ul>
+                    <li>تقديم الخدمات الأساسية وتحسينها (مثل تخصيص نتائج المباريات والأخبار لك).</li>
+                    <li>تحليل الاستخدام لتقييم أداء التطبيق وإصلاح الأخطاء.</li>
+                    <li>عرض الإعلانات ذات الصلة بتفضيلاتك الكروية (إذا كان التطبيق يحتوي على إعلانات).</li>
+                    <li>التواصل معك بشأن تحديثات الخدمة أو التغييرات الهامة.</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="policy-section">
+            <div class="section-title">4. أمان البيانات والجهات الخارجية</div>
+            <div class="section-content">
+                <p>
+                    نحن ملتزمون بحماية بياناتك، لكن لا يوجد نقل بيانات عبر الإنترنت أو تخزين إلكتروني آمن بنسبة 100%. يتم التعامل مع معلوماتك بأقصى درجات الحذر. قد نشارك بيانات غير شخصية ومجمعة مع شركاء الإعلانات والتحليل.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <p style="font-size: 0.75em; color: #999; margin-top: 20px;">
+        تم تصميم هذه السياسة خصيصًا لتطبيق كورة.
+    </p>
+
+</body>
+</html>

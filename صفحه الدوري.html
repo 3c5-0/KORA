@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة جدول الترتيب - (وحدة مستقلة)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #0056b3; 
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --qualification-color: #28a745; /* أخضر للتأهل */
+            --relegation-color: #dc3545; /* أحمر للهبوط */
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 20px 0;
+            user-select: none;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /*
+        ========================================
+        شريط اختيار الدوري والموسم (Tabs Scroller)
+        ========================================
+        */
+        .tabs-scroller-container {
+            padding: 0 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .tabs-scroller-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-item {
+            display: inline-block;
+            text-align: center;
+            padding: 8px 18px;
+            margin-left: 8px;
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .tab-item.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /*
+        ========================================
+        تنسيق جدول الترتيب (Standings Table)
+        ========================================
+        */
+        #standings-content {
+            padding: 0 15px;
+        }
+
+        .standings-table {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden; /* لضمان أن الحواف المستديرة تعمل */
+            width: 100%;
+            border-collapse: collapse; /* لإزالة الفواصل بين الخلايا */
+        }
+        
+        /* رأس الجدول */
+        .standings-table thead {
+            background: var(--secondary-color);
+            color: #fff;
+            font-size: 0.8em;
+            font-weight: 700;
+            text-align: center;
+        }
+        .standings-table th {
+            padding: 10px 5px;
+            vertical-align: middle;
+        }
+
+        /* تنسيق الأعمدة */
+        .col-rank { width: 30px; } /* الترتيب */
+        .col-team { text-align: right; padding-right: 10px; } /* اسم الفريق */
+        .col-points { width: 40px; } /* النقاط */
+        .col-stats { width: 30px; } /* الإحصائيات (لـ لعب، فوز، تعادل، خسارة) */
+
+        /* جسم الجدول */
+        .standings-table tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        .standings-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        .standings-table tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .standings-table td {
+            padding: 8px 5px;
+            font-size: 0.9em;
+            vertical-align: middle;
+        }
+        
+        /* تنسيق عمود الترتيب والتمييز اللوني */
+        .team-rank {
+            font-weight: 700;
+            display: block;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            border-radius: 50%;
+            margin: auto;
+        }
+        
+        /* التمييز: مراكز التأهل (الأخضر) */
+        .rank-qualify .team-rank {
+            background-color: var(--qualification-color);
+            color: #fff;
+        }
+        /* التمييز: مراكز الهبوط (الأحمر) */
+        .rank-relegate .team-rank {
+            background-color: var(--relegation-color);
+            color: #fff;
+        }
+        /* التمييز: المراكز الوسطى */
+        .rank-mid .team-rank {
+            background-color: #f0f0f0;
+            color: var(--text-color-dark);
+        }
+
+
+        /* تنسيق اسم وشعار الفريق */
+        .team-info {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+        }
+        .team-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            margin-left: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* تنسيق عمود النقاط */
+        .col-points {
+            font-weight: 900;
+            font-size: 1.1em;
+            color: var(--primary-color);
+        }
+        
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div id="league-tabs" class="tabs-scroller-container">
+        <div class="tab-item active" onclick="selectLeagueTab(this, 'saudi')">الدوري السعودي</div>
+        <div class="tab-item" onclick="selectLeagueTab(this, 'epl')">الدوري الإنجليزي</div>
+        <div class="tab-item" onclick="selectLeagueTab(this, 'champions')">دوري الأبطال</div>
+        <div class="tab-item" onclick="selectLeagueTab(this, 'season2024')">موسم 2024</div>
+        <div class="tab-item" onclick="selectLeagueTab(this, 'season2023')">موسم 2023</div>
+    </div>
+
+    <div id="standings-content">
+        
+        <h4 style="margin-top: 0; color: var(--text-color-dark); font-size: 1.1em; font-family: var(--font-header);">
+            جدول ترتيب فرق الدوري السعودي (2025/2026)
+        </h4>
+
+        <table class="standings-table">
+            <thead>
+                <tr>
+                    <th class="col-rank">م</th> <th class="col-team" style="text-align: right;">الفريق</th>
+                    <th class="col-stats">ل</th> <th class="col-stats">ف</th> <th class="col-stats">ت</th> <th class="col-stats">خ</th> <th class="col-points">نقاط</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="rank-qualify">
+                    <td class="col-rank"><span class="team-rank">1</span></td>
+                    <td class="col-team">
+                        <div class="team-info">
+                            <div class="team-logo"><i class="fa-solid fa-star" style="color:#007bff;"></i></div>
+                            الهلال
+                        </div>
+                    </td>
+                    <td class="col-stats">10</td>
+                    <td class="col-stats">8</td>
+                    <td class="col-stats">2</td>
+                    <td class="col-stats">0</td>
+                    <td class="col-points">26</td>
+                </tr>
+                
+                <tr class="rank-qualify">
+                    <td class="col-rank"><span class="team-rank">2</span></td>
+                    <td class="col-team">
+                        <div class="team-info">
+                            <div class="team-logo"><i class="fa-solid fa-shield-alt" style="color:#f39c12;"></i></div>
+                            الاتحاد
+                        </div>
+                    </td>
+                    <td class="col-stats">10</td>
+                    <td class="col-stats">7</td>
+                    <td class="col-stats">3</td>
+                    <td class="col-stats">0</td>
+                    <td class="col-points">24</td>
+                </tr>
+
+                <tr class="rank-mid">
+                    <td class="col-rank"><span class="team-rank">3</span></td>
+                    <td class="col-team">
+                        <div class="team-info">
+                            <div class="team-logo"><i class="fa-solid fa-star" style="color:#5e34a6;"></i></div>
+                            الشباب
+                        </div>
+                    </td>
+                    <td class="col-stats">10</td>
+                    <td class="col-stats">6</td>
+                    <td class="col-stats">3</td>
+                    <td class="col-stats">1</td>
+                    <td class="col-points">21</td>
+                </tr>
+
+                <tr class="rank-relegate">
+                    <td class="col-rank"><span class="team-rank">18</span></td>
+                    <td class="col-team">
+                        <div class="team-info">
+                            <div class="team-logo"><i class="fa-solid fa-flag" style="color:#dc3545;"></i></div>
+                            أبها
+                        </div>
+                    </td>
+                    <td class="col-stats">10</td>
+                    <td class="col-stats">1</td>
+                    <td class="col-stats">1</td>
+                    <td class="col-stats">8</td>
+                    <td class="col-points">4</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 15px; font-size: 0.8em; color: #6c757d;">
+            <span style="display: inline-block; width: 10px; height: 10px; background: var(--qualification-color); border-radius: 2px; margin-left: 5px;"></span>
+            مراكز مؤهلة لبطولات قارية.
+            <span style="display: inline-block; width: 10px; height: 10px; background: var(--relegation-color); border-radius: 2px; margin-left: 10px;"></span>
+            مراكز هبوط.
+        </div>
+    </div>
+
+    <script>
+        // دالة يتم استدعاؤها عند النقر على قسم الدوري/الموسم
+        function selectLeagueTab(element, leagueId) {
+            // إزالة التفعيل من جميع الأقسام
+            document.querySelectorAll('#league-tabs .tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // تفعيل القسم الذي تم النقر عليه
+            element.classList.add('active');
+            
+            // هنا يجب أن يتم وضع منطق AJAX لجلب جدول الترتيب الجديد
+            console.log('Selected League/Season:', leagueId);
+            
+            // تحديث عنوان الجدول (مثال توضيحي)
+            const title = element.textContent.trim();
+            document.querySelector('#standings-content h4').textContent = `جدول ترتيب فرق ${title} (2025/2026)`;
+        }
+    </script>
+
+</body>
+</html>

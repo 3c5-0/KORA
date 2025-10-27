@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة سوق الانتقالات - (وحدة مستقلة)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #0056b3; 
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --transfer-in-color: #28a745; /* أخضر للانتقالات الواردة/المؤكدة */
+            --transfer-out-color: #dc3545; /* أحمر للانتقالات الصادرة */
+            --rumor-color: #ffc107; /* أصفر للإشاعات */
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 20px 0;
+            user-select: none;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /*
+        ========================================
+        شريط اختيار الأقسام (Tabs Scroller)
+        ========================================
+        */
+        .tabs-scroller-container {
+            padding: 0 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .tabs-scroller-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-item {
+            display: inline-block;
+            text-align: center;
+            padding: 8px 18px;
+            margin-left: 8px;
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .tab-item.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /*
+        ========================================
+        تنسيق بطاقات الانتقالات (Transfer Cards)
+        ========================================
+        */
+        #transfers-content {
+            padding: 0 15px;
+            display: grid;
+            gap: 15px;
+        }
+
+        .transfer-card-link {
+             display: block;
+        }
+
+        .transfer-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-right: 5px solid transparent; /* الشريط الجانبي لتحديد الحالة */
+        }
+        
+        .transfer-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* حالات الصفقة */
+        .status-confirmed { border-right-color: var(--transfer-in-color); }
+        .status-rumor { border-right-color: var(--rumor-color); }
+        .status-loan { border-right-color: var(--primary-color); }
+
+        /* رأس البطاقة: صورة اللاعب ومعلومات أساسية */
+        .card-header-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .player-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            margin-left: 10px;
+            flex-shrink: 0; /* منع الصورة من التقلص */
+        }
+
+        .player-details {
+            flex-grow: 1;
+        }
+
+        .player-name {
+            font-family: var(--font-header);
+            font-weight: 700;
+            font-size: 1.2em;
+            color: var(--primary-color);
+        }
+
+        .player-position {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        /* تفاصيل الانتقال: السهم والنادي */
+        .transfer-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .club-info {
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            max-width: 45%; /* لضمان التناسب على الشاشات الصغيرة */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .club-logo {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+        }
+        
+        .transfer-arrow {
+            font-size: 1.5em;
+            color: var(--primary-color);
+            margin: 0 10px;
+            flex-shrink: 0;
+            transform: scaleX(-1); /* لقلب السهم لليمين */
+        }
+        
+        /* بيانات الصفقة (القيمة والحالة) */
+        .transfer-meta {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .transfer-value {
+            font-weight: 900;
+            font-size: 1.2em;
+            color: var(--transfer-in-color);
+        }
+        
+        .transfer-status-tag {
+             font-size: 0.8em;
+             font-weight: 700;
+             padding: 3px 8px;
+             border-radius: 4px;
+             margin-top: 5px;
+             display: inline-block;
+        }
+        
+        .tag-confirmed { background: #e6f7eb; color: var(--transfer-in-color); }
+        .tag-rumor { background: #fffbe6; color: var(--rumor-color); }
+        .tag-loan { background: #e9f0f7; color: var(--primary-color); }
+        .tag-free { background: #eee; color: #555; }
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div id="transfer-tabs" class="tabs-scroller-container">
+        <div class="tab-item active" onclick="selectTransferTab(this, 'all')">الكل</div>
+        <div class="tab-item" onclick="selectTransferTab(this, 'confirmed')">مؤكدة</div>
+        <div class="tab-item" onclick="selectTransferTab(this, 'rumors')">إشاعات</div>
+        <div class="tab-item" onclick="selectTransferTab(this, 'saudi')">السعودية</div>
+        <div class="tab-item" onclick="selectTransferTab(this, 'europe')">أوروبا</div>
+        <div class="tab-item" onclick="selectTransferTab(this, 'free')">لاعبون أحرار</div>
+    </div>
+
+    <div id="transfers-content">
+        
+        <a href="go:transfer_details_1" target="_blank" class="transfer-card-link">
+            <div class="transfer-card status-confirmed">
+                <div class="card-header-info">
+                    <div class="player-image" style="background-image: url('https://via.placeholder.com/50x50/3498db/FFFFFF?text=P1');"></div>
+                    <div class="player-details">
+                        <div class="player-name">أحمد الفلاني</div>
+                        <div class="player-position"><i class="fa-solid fa-futbol"></i> مهاجم | 27 سنة</div>
+                    </div>
+                </div>
+                
+                <div class="transfer-details">
+                    <div class="club-info">
+                        <div class="club-logo"><i class="fa-solid fa-shield-alt" style="color: #007bff;"></i></div>
+                        مانشستر سيتي (القادم)
+                    </div>
+                    
+                    <i class="fa-solid fa-arrow-left transfer-arrow"></i>
+
+                    <div class="club-info">
+                        <div class="club-logo"><i class="fa-solid fa-star" style="color: #f39c12;"></i></div>
+                        الهلال (الجديد)
+                    </div>
+                </div>
+                
+                <div class="transfer-meta">
+                    <div class="transfer-value">80 مليون يورو</div>
+                    <span class="transfer-status-tag tag-confirmed">انتقال دائم ومؤكد</span>
+                </div>
+            </div>
+        </a>
+
+        <a href="go:transfer_details_2" target="_blank" class="transfer-card-link">
+            <div class="transfer-card status-rumor">
+                <div class="card-header-info">
+                    <div class="player-image" style="background-image: url('https://via.placeholder.com/50x50/e74c3c/FFFFFF?text=P2');"></div>
+                    <div class="player-details">
+                        <div class="player-name">ليوناردو مارتينيز</div>
+                        <div class="player-position"><i class="fa-solid fa-user"></i> وسط مهاجم | 23 سنة</div>
+                    </div>
+                </div>
+                
+                <div class="transfer-details">
+                    <div class="club-info">
+                        <div class="club-logo"><i class="fa-solid fa-shield-alt" style="color: #95a5a6;"></i></div>
+                        ريفر بليت (القادم)
+                    </div>
+                    
+                    <i class="fa-solid fa-arrow-left transfer-arrow" style="color: var(--rumor-color);"></i>
+
+                    <div class="club-info">
+                        <div class="club-logo"><i class="fa-solid fa-shield-alt" style="color: #7f8c8d;"></i></div>
+                        برشلونة (الجديد)
+                    </div>
+                </div>
+                
+                <div class="transfer-meta">
+                    <div class="transfer-value" style="color: var(--rumor-color);">قيمة تقديرية 35 م. يورو</div>
+                    <span class="transfer-status-tag tag-rumor">إشاعة قوية</span>
+                </div>
+            </div>
+        </a>
+        
+        <a href="go:transfer_details_3" target="_blank" class="transfer-card-link">
+            <div class="transfer-card status-loan">
+                <div class="card-header-info">
+                    <div class="player-image" style="background-image: url('https://via.placeholder.com/50x50/2ecc71/FFFFFF?text=P3');"></div>
+                    <div class="player-details">
+                        <div class="player-name">سالم الدوسري</div>
+                        <div class="player-position"><i class="fa-solid fa-share-nodes"></i> جناح | 31 سنة</div>
+                    </div>
+                </div>
+                
+                <div class="transfer-details">
+                    <div class="club-info">
+                        <div class="club-logo"><i class="fa-solid fa-star" style="color: #007bff;"></i></div>
+                        الهلال
+                    </div>
+                    
+                    <i class="fa-solid fa-arrow-left transfer-arrow" style="color: var(--primary-color);"></i>
+
+                    <div class="club-info">
+                        <div class="club-logo"><i class="fa-solid fa-flag" style="color: #1abc9c;"></i></div>
+                        الفيصلي (إعارة)
+                    </div>
+                </div>
+                
+                <div class="transfer-meta">
+                    <div class="transfer-value" style="color: var(--primary-color);">إعارة لنهاية الموسم</div>
+                    <span class="transfer-status-tag tag-loan">إعارة رسمية</span>
+                </div>
+            </div>
+        </a>
+        
+    </div>
+
+    <script>
+        // دالة يتم استدعاؤها عند النقر على قسم سوق الانتقالات
+        function selectTransferTab(element, category) {
+            // إزالة التفعيل من جميع الأقسام
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // تفعيل القسم الذي تم النقر عليه
+            element.classList.add('active');
+            
+            // هنا يتم وضع منطق AJAX لجلب صفقات جديدة بناءً على الفئة المختارة
+            console.log('Selected Transfer Category:', category);
+            
+            // يمكنك محاكاة التحديث هنا
+            // const content = document.getElementById('transfers-content');
+            // content.innerHTML = '<p style="text-align: center; margin-top: 30px;">جاري تحميل صفقات ' + category + '...</p>';
+        }
+    </script>
+
+</body>
+</html>

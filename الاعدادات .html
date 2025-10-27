@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة الإعدادات</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #0056b3; 
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --toggle-on-color: #28a745; /* أخضر للتشغيل */
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 20px 0;
+            user-select: none;
+            text-align: right;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /*
+        ========================================
+        عناصر الإعدادات
+        ========================================
+        */
+        .settings-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .settings-group {
+            margin-bottom: 30px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .group-title {
+            font-family: var(--font-header);
+            font-weight: 700;
+            font-size: 1.1em;
+            color: var(--secondary-color);
+            padding: 10px 15px;
+            margin-bottom: 0;
+            background: #f8f8f8;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-item:hover {
+            background-color: #fcfcfc;
+        }
+
+        .item-details {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+        
+        .item-icon {
+            font-size: 1.2em;
+            color: var(--primary-color);
+            width: 30px;
+            text-align: center;
+            margin-left: 15px;
+        }
+
+        .item-label {
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+        
+        .item-description {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        /*
+        ========================================
+        عناصر التحكم (Toggles and Links)
+        ========================================
+        */
+        /* Arrow for link items */
+        .setting-item.link i.fa-angle-left {
+            color: #ccc;
+            margin-right: 10px;
+        }
+        
+        /* Toggle Switch CSS */
+        .switch {
+          position: relative;
+          display: inline-block;
+          width: 45px;
+          height: 25px;
+        }
+
+        .switch input { 
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+
+        .slider {
+          position: absolute;
+          cursor: pointer;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: #ccc;
+          transition: .4s;
+          border-radius: 25px;
+        }
+
+        .slider:before {
+          position: absolute;
+          content: "";
+          height: 19px;
+          width: 19px;
+          left: 3px;
+          bottom: 3px;
+          background-color: white;
+          transition: .4s;
+          border-radius: 50%;
+        }
+
+        input:checked + .slider {
+          background-color: var(--toggle-on-color);
+        }
+
+        input:focus + .slider {
+          box-shadow: 0 0 1px var(--toggle-on-color);
+        }
+
+        input:checked + .slider:before {
+          transform: translateX(-20px);
+        }
+
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <div class="settings-container">
+        
+        <h2 style="font-family: var(--font-header); text-align: center; color: var(--text-color-dark); margin-bottom: 25px;">
+            <i class="fa-solid fa-cog" style="margin-left: 10px; color: var(--primary-color);"></i> إعدادات التطبيق
+        </h2>
+
+        <div class="settings-group">
+            <div class="group-title"><i class="fa-solid fa-laptop"></i> الإعدادات العامة</div>
+            
+            <a href="go:language_settings" class="setting-item link">
+                <div class="item-details">
+                    <div class="item-icon"><i class="fa-solid fa-language"></i></div>
+                    <div>
+                        <div class="item-label">لغة العرض</div>
+                        <div class="item-description">العربية (تلقائي)</div>
+                    </div>
+                </div>
+                <i class="fa-solid fa-angle-left"></i>
+            </a>
+
+            <div class="setting-item">
+                <div class="item-details">
+                    <div class="item-icon"><i class="fa-solid fa-moon"></i></div>
+                    <div>
+                        <div class="item-label">الوضع الداكن (الليلي)</div>
+                        <div class="item-description">تفعيل الخلفية الداكنة لواجهة التطبيق.</div>
+                    </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="dark-mode-toggle">
+                  <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="setting-item">
+                <div class="item-details">
+                    <div class="item-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+                    <div>
+                        <div class="item-label">عرض قيمة الصفقات</div>
+                        <div class="item-description">إظهار/إخفاء المبالغ المالية في صفحة الانتقالات.</div>
+                    </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="transfer-price-toggle" checked>
+                  <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="group-title"><i class="fa-solid fa-bell"></i> إعدادات الإشعارات</div>
+            
+            <div class="setting-item">
+                <div class="item-details">
+                    <div class="item-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div>
+                        <div class="item-label">تنبيهات الأهداف المباشرة</div>
+                        <div class="item-description">تلقي تنبيه عند تسجيل هدف في مبارياتك المفضلة.</div>
+                    </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="goal-alerts-toggle" checked>
+                  <span class="slider"></span>
+                </label>
+            </div>
+
+            <a href="go:team_notifications" class="setting-item link">
+                <div class="item-details">
+                    <div class="item-icon"><i class="fa-solid fa-users"></i></div>
+                    <div>
+                        <div class="item-label">إدارة الفرق المفضلة</div>
+                        <div class="item-description">تحديد الفرق التي ترغب في تلقي إشعارات عنها.</div>
+                    </div>
+                </div>
+                <i class="fa-solid fa-angle-left"></i>
+            </a>
+        </div>
+
+        <div class="settings-group">
+            <div class="group-title"><i class="fa-solid fa-user-circle"></i> الحساب والدعم</div>
+            
+            <a href="go:profile" class="setting-item link">
+                <div class="item-details">
+                    <div class="item-icon"><i class="fa-solid fa-user"></i></div>
+                    <div>
+                        <div class="item-label">تعديل ملفي الشخصي</div>
+                        <div class="item-description">تغيير الاسم والصورة وكلمة المرور.</div>
+                    </div>
+                </div>
+                <i class="fa-solid fa-angle-left"></i>
+            </a>
+
+            <div class="setting-item" onclick="alert('تم مسح ذاكرة التخزين المؤقت بنجاح!')">
+                <div class="item-details">
+                    <div class="item-icon"><i class="fa-solid fa-trash"></i></div>
+                    <div>
+                        <div class="item-label">مسح ذاكرة التخزين المؤقت (Cache)</div>
+                        <div class="item-description">لتحرير مساحة وتحديث البيانات.</div>
+                    </div>
+                </div>
+                <span style="font-size: 0.8em; color: var(--primary-color);">55 MB</span>
+            </div>
+
+            <div class="setting-item" onclick="alert('تم تسجيل الخروج!')" style="color: var(--transfer-out-color);">
+                <div class="item-details">
+                    <div class="item-icon" style="color: var(--transfer-out-color);"><i class="fa-solid fa-sign-out-alt"></i></div>
+                    <div class="item-label">تسجيل الخروج</div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // ملاحظة: في تطبيق حقيقي، يجب أن تستخدم هذه الدالة لتخزين قيمة التبديل في قاعدة بيانات أو ذاكرة تخزين محلية
+        document.getElementById('dark-mode-toggle').addEventListener('change', function() {
+            if (this.checked) {
+                console.log('الوضع الداكن مفعل');
+                // هنا يتم إضافة كلاس الوضع الداكن على الـ body
+            } else {
+                console.log('الوضع الداكن غير مفعل');
+                // هنا يتم إزالة كلاس الوضع الداكن
+            }
+        });
+        
+        // دالة يتم استخدامها لربط الأزرار التي تفتح صفحات فرعية (go:...)
+        document.querySelectorAll('.setting-item.link').forEach(item => {
+            item.addEventListener('click', function() {
+                const href = this.getAttribute('href');
+                if (href) {
+                    console.log('Open Page:', href);
+                    // في تطبيق حقيقي، يتم استبدال هذا برمز لفتح الصفحة المطلوبة
+                    // window.location.href = href; // أو التعامل مع الروابط الداخلية للتطبيق
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

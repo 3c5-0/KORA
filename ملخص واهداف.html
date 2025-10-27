@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة ملخص وأهداف - (مشغل مدمج وصور غلاف)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /*
+        ========================================
+        متغيرات CSS الأساسية
+        ========================================
+        */
+        :root {
+            --primary-color: #007bff;
+            --background-color: #f0f3f7;
+            --text-color-dark: #2c3e50;
+            --video-color: #e74c3c; /* لون مميز للفيديو (أحمر) */
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-color-dark);
+            background: var(--background-color);
+            margin: 0;
+            padding: 20px 0;
+            user-select: none;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /*
+        ========================================
+        منطقة المشغل المدمج
+        ========================================
+        */
+        #video-player-section {
+            width: 100%;
+            padding: 0 0 15px 0;
+            margin-bottom: 15px;
+        }
+
+        .video-embed-container {
+            width: 100%;
+            padding-top: 56.25%; 
+            position: relative;
+        }
+
+        .video-embed-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+            display: none; /* إخفاء الـ iframe عند عرض الصورة المصغرة */
+        }
+        
+        .player-placeholder {
+            /* مكان عرض صورة الغلاف للمشغل */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-color: #333;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 0.3s;
+        }
+        
+        .player-placeholder.hidden {
+            display: none;
+        }
+        
+        .play-icon-large {
+             font-size: 4em;
+             margin-bottom: 10px;
+             color: var(--video-color);
+        }
+
+        /*
+        ========================================
+        شريط اختيار الأقسام (Tabs Scroller) - لم يتغير
+        ========================================
+        */
+        .tabs-scroller-container {
+            padding: 0 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .tabs-scroller-container::-webkit-scrollbar {
+            display: none;
+        }
+        .tab-item {
+            display: inline-block;
+            text-align: center;
+            padding: 8px 18px;
+            margin-left: 8px;
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .tab-item.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /*
+        ========================================
+        تنسيق بطاقات الفيديو (Video Cards)
+        ========================================
+        */
+        #videos-content {
+            padding: 0 15px;
+            display: grid;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            justify-content: center;
+        }
+        
+        .video-card-link {
+            display: block;
+            cursor: pointer;
+        }
+
+        .video-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            padding-top: 56.25%; 
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 3em;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .video-card:hover .play-icon {
+            transform: translate(-50%, -50%) scale(1.1);
+            color: var(--video-color);
+        }
+
+        .video-info {
+            padding: 10px 15px 15px 15px;
+        }
+
+        .video-title {
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 1em;
+            line-height: 1.4;
+            color: var(--text-color-dark);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .video-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #999;
+        }
+        
+        .video-duration {
+            font-weight: 700;
+            color: var(--video-color);
+        }
+    </style>
+</head>
+
+<body dir="rtl">
+
+    <section id="video-player-section">
+        <div class="video-embed-container">
+            <iframe id="embedded-player" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            <div id="player-placeholder">
+                <i class="fa-solid fa-play-circle play-icon-large"></i>
+                <p>اختر مقطع فيديو للتشغيل</p>
+            </div>
+        </div>
+    </section>
+
+    <div id="video-tabs" class="tabs-scroller-container">
+        <div class="tab-item active" onclick="selectVideoTab(this, 'highlights')">ملخصات المباريات</div>
+        <div class="tab-item" onclick="selectVideoTab(this, 'goals')">أجمل الأهداف</div>
+        <div class="tab-item" onclick="selectVideoTab(this, 'analysis')">تحليل واستوديو</div>
+        <div class="tab-item" onclick="selectVideoTab(this, 'archive')">أرشيف كروي</div>
+    </div>
+
+    <div id="videos-content">
+        
+        <div class="video-card-link" onclick="playEmbeddedVideo('https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1', 'https://via.placeholder.com/400x225/007bff/FFFFFF?text=Match+Highlight', this)">
+            <div class="video-card">
+                <div class="video-thumbnail" style="background-image: url('https://via.placeholder.com/400x225/007bff/FFFFFF?text=Match+Highlight');">
+                    <span class="play-icon"><i class="fa-solid fa-play"></i></span>
+                </div>
+                <div class="video-info">
+                    <span class="video-title">ملخص مباراة ريال مدريد وبايرن ميونخ (3-1) وتأهل الملكي لربع النهائي</span>
+                    <div class="video-details">
+                        <span><i class="fa-solid fa-calendar-alt"></i> منذ 4 ساعات</span>
+                        <span class="video-duration"><i class="fa-solid fa-clock"></i> 7:45 دقيقة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="video-card-link" onclick="playEmbeddedVideo('https://www.youtube.com/embed/9bZkp7q19f0?autoplay=1', 'https://via.placeholder.com/400x225/2ecc71/FFFFFF?text=Goal+ofthe+Week', this)">
+            <div class="video-card">
+                <div class="video-thumbnail" style="background-image: url('https://via.placeholder.com/400x225/2ecc71/FFFFFF?text=Goal+ofthe+Week');">
+                    <span class="play-icon"><i class="fa-solid fa-play"></i></span>
+                </div>
+                <div class="video-info">
+                    <span class="video-title">هدف سفيان أمرابط الأكروباتي يفوز بجائزة هدف الأسبوع في الدوري الإنجليزي!</span>
+                    <div class="video-details">
+                        <span><i class="fa-solid fa-calendar-alt"></i> أمس</span>
+                        <span class="video-duration"><i class="fa-solid fa-clock"></i> 1:12 دقيقة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="video-card-link" onclick="playEmbeddedVideo('https://www.youtube.com/embed/Pj1xW4j6hWk?autoplay=1', 'https://via.placeholder.com/400x225/ffc107/FFFFFF?text=Analysis', this)">
+            <div class="video-card">
+                <div class="video-thumbnail" style="background-image: url('https://via.placeholder.com/400x225/ffc107/FFFFFF?text=Analysis');">
+                    <span class="play-icon"><i class="fa-solid fa-play"></i></span>
+                </div>
+                <div class="video-info">
+                    <span class="video-title">تحليل استوديو: هل فقد الهلال فرصة المنافسة على اللقب بعد التعادل المفاجئ؟</span>
+                    <div class="video-details">
+                        <span><i class="fa-solid fa-calendar-alt"></i> منذ 6 ساعات</span>
+                        <span class="video-duration"><i class="fa-solid fa-clock"></i> 22:30 دقيقة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="video-card-link" onclick="playEmbeddedVideo('http://content.jwplatform.com/manifests/vM7nH0Kl.m3u8', 'https://via.placeholder.com/400x225/95a5a6/FFFFFF?text=Archive', this)">
+            <div class="video-card">
+                <div class="video-thumbnail" style="background-image: url('https://www7.0zz0.com/2022/04/02/17/671278039.png');">
+                    <span class="play-icon"><i class="fa-solid fa-play"></i></span>
+                </div>
+                <div class="video-info">
+                    <span class="video-title">كلاسيكو الـ 7-1: شاهد الأهداف السبعة التاريخية التي لن تنسى أبداً!</span>
+                    <div class="video-details">
+                        <span><i class="fa-solid fa-calendar-alt"></i> 10/10/2025</span>
+                        <span class="video-duration"><i class="fa-solid fa-clock"></i> 15:00 دقيقة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        const player = document.getElementById('embedded-player');
+        const placeholder = document.getElementById('player-placeholder');
+        
+        let lastPlayedCard = null;
+
+        /**
+         * تشغيل الفيديو المدمج وتحديث المشغل بصورة الغلاف.
+         * @param {string} url - رابط Embed الخاص بالفيديو.
+         * @param {string} thumbnailUrl - رابط صورة الغلاف.
+         * @param {HTMLElement} clickedCard - بطاقة الفيديو التي تم النقر عليها.
+         */
+        function playEmbeddedVideo(url, thumbnailUrl, clickedCard) {
+            // 1. إظهار صورة الغلاف أولاً وتعيينها
+            player.style.display = 'none';
+            placeholder.style.display = 'flex';
+            placeholder.style.backgroundImage = `url('${thumbnailUrl}')`;
+            
+            // 2. تحديث المشغل برابط الفيديو
+            // نستخدم setTimeout لمحاكاة تحميل المشغل أو لجعل التأثير البصري أوضح
+            setTimeout(() => {
+                // إخفاء صورة الغلاف وإظهار المشغل
+                placeholder.style.display = 'none';
+                player.style.display = 'block';
+                player.src = url; // تعيين الرابط لتشغيل الفيديو
+            }, 500); // 500ms لتأخير بسيط
+
+            // 3. تمييز البطاقة النشطة
+            if (lastPlayedCard) {
+                lastPlayedCard.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.08)';
+            }
+            
+            clickedCard.style.boxShadow = '0 0 0 4px var(--video-color)';
+            lastPlayedCard = clickedCard;
+            
+            // 4. التمرير إلى منطقة المشغل
+            document.getElementById('video-player-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // دالة لتغيير الأقسام
+        function selectVideoTab(element, category) {
+            document.querySelectorAll('.tab-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            console.log('Selected Video Category:', category);
+            
+            // عند تغيير القسم، نعيد إظهار رسالة الانتظار/صورة الغلاف الافتراضية
+            player.src = '';
+            player.style.display = 'none';
+            placeholder.style.display = 'flex';
+            placeholder.style.backgroundImage = `none`; 
+            
+            if (lastPlayedCard) {
+                 lastPlayedCard.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.08)';
+                 lastPlayedCard = null;
+            }
+        }
+        
+        // تشغيل الفيديو الأول تلقائيًا عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+             const firstVideoLink = document.querySelector('.video-card-link');
+             if (firstVideoLink) {
+                 // استخراج البيانات من الـ onclick
+                 const onclickAttr = firstVideoLink.getAttribute('onclick');
+                 const match = onclickAttr.match(/'([^']*)'[^']?'([^']*)'/); // البحث عن المعاملين الأول والثاني
+                 
+                 if (match && match.length >= 3) {
+                     const url = match[1];
+                     const thumbnailUrl = match[2];
+                     
+                     // عرض صورة الغلاف للمشغل قبل التشغيل الفعلي
+                     placeholder.style.backgroundImage = `url('${thumbnailUrl}')`;
+                     
+                     // يمكنك استدعاء playEmbeddedVideo(url, thumbnailUrl, firstVideoLink) هنا لتشغيله تلقائيا
+                     // أو تركه كما هو لانتظار نقرة المستخدم
+                     
+                     // لغرض العرض، نكتفي بتحديد البطاقة وإظهار الغلاف.
+                     firstVideoLink.style.boxShadow = '0 0 0 4px var(--video-color)';
+                     lastPlayedCard = firstVideoLink;
+                 }
+             }
+        });
+
+    </script>
+
+</body>
+</html>

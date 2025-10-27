@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شاشة إطلاق التطبيق (Splash Screen)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* المتغيرات الأساسية */
+        :root {
+            --primary-color: #007bff; /* أزرق */
+            --background-color: #ffffff; /* خلفية بيضاء نظيفة */
+            --app-name-color: #2c3e50; /* لون اسم التطبيق */
+            --font-main: 'Almarai', sans-serif;
+            --font-header: 'Cairo', sans-serif;
+        }
+
+        /* تنسيق الجسم لملء الشاشة وتوسيط العناصر */
+        body {
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-main);
+            overflow: hidden; 
+        }
+
+        /* حاوية الأيقونة والشعار */
+        .splash-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0; 
+            animation: fadeIn 1s forwards; 
+            animation-delay: 0.5s;
+        }
+
+        /* أيقونة التطبيق (كرة القدم) */
+        .app-icon {
+            width: 100px;
+            height: 100px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4);
+            margin-bottom: 20px;
+            font-size: 50px;
+            color: #fff;
+            
+            /* حركة نبض بسيطة */
+            animation: pulse 1.5s infinite ease-in-out;
+            animation-delay: 1.5s;
+        }
+
+        /* اسم التطبيق */
+        .app-name {
+            font-family: var(--font-header);
+            font-size: 2.5em;
+            color: var(--app-name-color);
+            font-weight: 700;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* رسالة التحميل */
+        .loading-text {
+            font-size: 1em;
+            color: #999;
+            margin-top: 50px;
+            letter-spacing: 1px;
+            opacity: 0;
+            animation: fadeIn 0.8s forwards;
+            animation-delay: 1.8s;
+        }
+
+        /* الرسوم المتحركة (Animations) */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 12px 30px rgba(0, 123, 255, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="splash-container">
+        <div class="app-icon">
+            <i class="fa-solid fa-futbol"></i>
+        </div>
+        
+        <h1 class="app-name">تطبيق كورة</h1>
+    </div>
+
+    <div class="loading-text">
+        جاري التحميل...
+    </div>
+
+    <script>
+        // الرابط الخارجي الذي سيتم فتحه
+        const externalUrl = 'go:home'; 
+        
+        // زمن التأخير بالمللي ثانية (3000 ملي ثانية = 3 ثواني)
+        const delayTime = 3000; 
+
+        // الانتظار ثم فتح الرابط
+        setTimeout(() => {
+            // فتح الرابط الخارجي في نفس النافذة/علامة التبويب
+            window.location.replace(externalUrl); 
+        }, delayTime);
+    </script>
+
+</body>
+</html>
